@@ -6,6 +6,8 @@ import { checkDatabaseHealth } from "./config/db.js";
 import { getEnv } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import { checkRedisHealth } from "./config/redis.js";
+import { errorHandler, notFoundHandler } from "./middleware/error.js";
+import { authRouter } from "./modules/auth/auth.routes.js";
 
 export function createApp(): Express {
   const env = getEnv();
@@ -49,6 +51,11 @@ export function createApp(): Express {
       });
     }
   });
+
+  app.use("/api/auth", authRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 
   return app;
 }

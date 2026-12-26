@@ -1,12 +1,12 @@
 # Krikbuzz Live — Progress Log
 
 ## Current Status
-- **Active Phase:** Phase 1 Complete (ready for Phase 2 — Schema, migrations, seed, authentication)
-- **Completed Phases:** Phase 1
+- **Active Phase:** Phase 2 Complete (ready for Phase 3 — Match APIs, simulator, scoreboard)
+- **Completed Phases:** Phase 1, Phase 2
 
 ## Phase Checklist
 - [x] Phase 1: Monorepo, TypeScript, Docker, PostgreSQL, Redis, Prisma
-- [ ] Phase 2: Schema, migrations, seed, authentication
+- [x] Phase 2: Schema, migrations, seed, authentication
 - [ ] Phase 3: Match APIs, simulator, scoreboard
 - [ ] Phase 4: WebSocket, sequencing, replay, gap repair
 - [ ] Phase 5: Predictions and leaderboard
@@ -26,6 +26,11 @@
   - `apps/web` uses Next.js 15 App Router with Tailwind CSS v4, dark navy/black background (`#070B14`), and electric green accent (`#00E676`).
   - Mapped `docker-compose.yml` host ports to `5434:5432` (PostgreSQL) and `6380:6379` (Redis) via `POSTGRES_PORT` / `REDIS_PORT` defaults to avoid colliding with existing host services on `5433` and `6379`.
   - Configured `pnpm.onlyBuiltDependencies` in root `package.json` for `@prisma/client`, `@prisma/engines`, `esbuild`, `prisma`, and `sharp`.
+- **2026-12-26 (Phase 2):**
+  - Implemented full 10-model Prisma schema (`User`, `Team`, `Player`, `Match`, `Innings`, `Ball`, `Prediction`, `PredictionResult`, `ChatMessage`, `Commentary`) with required unique constraints and indexes; applied migration `20261226063304_init_schema`.
+  - Added `apps/api/scripts/run-prisma.mjs` so Prisma CLI commands load the workspace root `.env` consistently.
+  - Implemented idempotent seed (`apps/api/src/db/seed.ts` + `apps/api/prisma/seed.ts`) bootstrapping admin from `ADMIN_EMAIL`/`ADMIN_PASSWORD` and creating fictional teams (`BLR`, `MUM`), 22 players, and the `demo` match.
+  - Implemented JWT + `bcrypt` auth (`signup`, `login`, `me`, `logout` with `tokenVersion` invalidation), RBAC middleware (`requireAuth`, `requireRole`), Redis sliding-window rate limiter (`429` + `Retry-After`), and standardized JSON error handling.
 
 ## Known Issues
 - None yet.

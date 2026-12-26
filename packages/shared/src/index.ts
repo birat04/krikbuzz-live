@@ -19,6 +19,33 @@ export const ErrorResponseSchema = z.object({
 });
 export type ErrorResponse = z.infer<typeof ErrorResponseSchema>;
 
+export const SignupRequestSchema = z.object({
+  email: z.string().trim().email("Valid email is required").max(255),
+  password: z.string().min(8, "Password must be at least 8 characters").max(128),
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
+});
+export type SignupRequest = z.infer<typeof SignupRequestSchema>;
+
+export const LoginRequestSchema = z.object({
+  email: z.string().trim().email("Valid email is required"),
+  password: z.string().min(1, "Password is required").max(128),
+});
+export type LoginRequest = z.infer<typeof LoginRequestSchema>;
+
+export const AuthUserSchema = z.object({
+  id: z.string(),
+  email: z.string().email(),
+  name: z.string(),
+  role: UserRoleSchema,
+});
+export type AuthUser = z.infer<typeof AuthUserSchema>;
+
+export const AuthResponseSchema = z.object({
+  token: z.string(),
+  user: AuthUserSchema,
+});
+export type AuthResponse = z.infer<typeof AuthResponseSchema>;
+
 export const BallEventSchema = z.object({
   type: z.literal("ball"),
   seq: z.number().int().positive(),

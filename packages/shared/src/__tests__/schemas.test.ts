@@ -3,7 +3,9 @@ import {
   BallEventSchema,
   ErrorResponseSchema,
   HealthResponseSchema,
+  LoginRequestSchema,
   PredictionBucketSchema,
+  SignupRequestSchema,
   UserRoleSchema,
 } from "../index.js";
 
@@ -39,5 +41,29 @@ describe("@krikbuzz/shared schemas", () => {
     expect(PredictionBucketSchema.parse("0-5")).toBe("0-5");
     expect(PredictionBucketSchema.parse("6-10")).toBe("6-10");
     expect(PredictionBucketSchema.parse("11+")).toBe("11+");
+  });
+
+  it("validates SignupRequestSchema and LoginRequestSchema", () => {
+    expect(
+      SignupRequestSchema.parse({
+        email: "fan@example.com",
+        password: "Password123!",
+        name: "Cricket Fan",
+      })
+    ).toEqual({
+      email: "fan@example.com",
+      password: "Password123!",
+      name: "Cricket Fan",
+    });
+
+    expect(
+      LoginRequestSchema.parse({
+        email: "fan@example.com",
+        password: "Password123!",
+      })
+    ).toEqual({
+      email: "fan@example.com",
+      password: "Password123!",
+    });
   });
 });
