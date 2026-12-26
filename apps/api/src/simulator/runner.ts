@@ -1,9 +1,13 @@
 import type { Prisma } from "@prisma/client";
-import type { BallEvent } from "@krikbuzz/shared";
+import type { BallEvent, PredictionResultEvent } from "@krikbuzz/shared";
 import { getPrisma } from "../config/db.js";
 import { getEnv } from "../config/env.js";
 import { logger } from "../config/logger.js";
 import { AppError } from "../middleware/error.js";
+import {
+  scoreCompletedOverTx,
+  voidUnstartedOversTx,
+} from "../modules/predictions/predictions.service.js";
 import {
   createInitialSimulatorState,
   stepSimulator,
@@ -13,11 +17,19 @@ import {
 import { RedisDistributedLock } from "./lock.js";
 
 export type BallCommittedHook = (event: BallEvent) => Promise<void> | void;
+export type PredictionScoredHook = (
+  event: PredictionResultEvent
+) => Promise<void> | void;
 
 const committedHooks: BallCommittedHook[] = [];
+const predictionScoredHooks: PredictionScoredHook[] = [];
 
 export function registerBallCommittedHook(hook: BallCommittedHook): void {
   committedHooks.push(hook);
+}
+
+export function registerPredictionScoredHook(hook: PredictionScoredHook): void {
+  predictionScoredHooks.push(hook);
 }
 
 interface LockedMatchRow {
@@ -156,6 +168,33 @@ export async function stepMatch(matchId: string): Promise<BallEvent> {
       },
     });
 
+    // Idempotent prediction scoring on over completion or innings end
+    let scoredPredictionEvent: PredictionResultEvent | null = null;
+    if (stepResult.inningsEnded) {
+      scoredPredictionEvent = await scoreCompletedOverTx(
+        tx,
+        match.id,
+        stepResult.ball.innings,
+        stepResult.ball.over
+      );
+      await voidUnstartedOversTx(
+        tx,
+        match.id,
+        stepResult.ball.innings,
+        stepResult.ball.over
+      );
+    } else if (
+      stepResult.ball.isLegal &&
+      stepResult.nextState.over > stepResult.ball.over
+    ) {
+      scoredPredictionEvent = await scoreCompletedOverTx(
+        tx,
+        match.id,
+        stepResult.ball.innings,
+        stepResult.ball.over
+      );
+    }
+
     const playerNameMap = new Map<string, string>();
     for (const p of homePlayers) playerNameMap.set(p.id, p.name);
     for (const p of awayPlayers) playerNameMap.set(p.id, p.name);
@@ -179,19 +218,29 @@ export async function stepMatch(matchId: string): Promise<BallEvent> {
       bowlerName: playerNameMap.get(stepResult.ball.bowlerId),
     };
 
-    return event;
+    return { event, scoredPredictionEvent };
   });
 
   // Publish/enqueue hooks ONLY after transaction commit
   for (const hook of committedHooks) {
     try {
-      await hook(committed);
+      await hook(committed.event);
     } catch (err) {
-      logger.error({ err, seq: committed.seq }, "Post-commit ball hook failed");
+      logger.error({ err, seq: committed.event.seq }, "Post-commit ball hook failed");
     }
   }
 
-  return committed;
+  if (committed.scoredPredictionEvent) {
+    for (const hook of predictionScoredHooks) {
+      try {
+        await hook(committed.scoredPredictionEvent);
+      } catch (err) {
+        logger.error({ err }, "Post-commit prediction hook failed");
+      }
+    }
+  }
+
+  return committed.event;
 }
 
 interface ActiveLoop {

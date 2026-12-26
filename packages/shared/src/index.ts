@@ -51,6 +51,23 @@ export const SimulateActionSchema = z.object({
 });
 export type SimulateAction = z.infer<typeof SimulateActionSchema>;
 
+export const CreatePredictionSchema = z.object({
+  innings: z.number().int().positive(),
+  over: z.number().int().positive(),
+  bucket: PredictionBucketSchema,
+});
+export type CreatePredictionRequest = z.infer<typeof CreatePredictionSchema>;
+
+export const LeaderboardEntrySchema = z.object({
+  rank: z.number().int().positive(),
+  userId: z.string(),
+  name: z.string(),
+  points: z.number().int().min(0),
+  exactPredictions: z.number().int().min(0),
+  totalPredictions: z.number().int().min(0),
+});
+export type LeaderboardEntry = z.infer<typeof LeaderboardEntrySchema>;
+
 export const BallRecordSchema = z.object({
   id: z.string(),
   matchId: z.string(),

@@ -3,7 +3,10 @@ import type { WsServerEvent } from "@krikbuzz/shared";
 import { getEnv } from "../config/env.js";
 import { logger } from "../config/logger.js";
 import { getRedis } from "../config/redis.js";
-import { registerBallCommittedHook } from "../simulator/runner.js";
+import {
+  registerBallCommittedHook,
+  registerPredictionScoredHook,
+} from "../simulator/runner.js";
 
 export type MatchEventListener = (event: WsServerEvent) => void;
 
@@ -107,6 +110,9 @@ export function ensureBallPubSubHook(): void {
   if (hookRegistered) return;
   hookRegistered = true;
   registerBallCommittedHook(async (event) => {
+    await matchPubSub.publish(event.matchId, event);
+  });
+  registerPredictionScoredHook(async (event) => {
     await matchPubSub.publish(event.matchId, event);
   });
 }

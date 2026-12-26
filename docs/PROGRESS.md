@@ -1,15 +1,15 @@
 # Krikbuzz Live — Progress Log
 
 ## Current Status
-- **Active Phase:** Phase 4 Complete (ready for Phase 5 — Predictions and leaderboard)
-- **Completed Phases:** Phase 1, Phase 2, Phase 3, Phase 4
+- **Active Phase:** Phase 5 Complete (ready for Phase 6 — Chat, moderation, rate limiting)
+- **Completed Phases:** Phase 1, Phase 2, Phase 3, Phase 4, Phase 5
 
 ## Phase Checklist
 - [x] Phase 1: Monorepo, TypeScript, Docker, PostgreSQL, Redis, Prisma
 - [x] Phase 2: Schema, migrations, seed, authentication
 - [x] Phase 3: Match APIs, simulator, scoreboard
 - [x] Phase 4: WebSocket, sequencing, replay, gap repair
-- [ ] Phase 5: Predictions and leaderboard
+- [x] Phase 5: Predictions and leaderboard
 - [ ] Phase 6: Chat, moderation, rate limiting
 - [ ] Phase 7: Commentary and Ask the Match
 - [ ] Phase 8: Responsive frontend and admin
@@ -41,6 +41,11 @@
   - Implemented WebSocket server (`apps/api/src/websocket/server.ts`) on `/ws` with Origin check, 4-step race-free replay-to-live handoff, serialized per-connection send/gap-repair queue (immediate gap repair + periodic `Match.lastSeq` check), bounded slow-consumer close (`4008`), and ping/pong liveness.
   - Added `MatchWsClient` (`apps/web/src/lib/wsClient.ts`) with exponential backoff + jitter and duplicate `seq` filtering.
   - Configured `fileParallelism: false` in `apps/api/vitest.config.ts` so integration test suites sharing PostgreSQL `demo` match and Redis run deterministically.
+- **2026-12-26 (Phase 5):**
+  - Added `CreatePredictionSchema` and `LeaderboardEntrySchema` to `@krikbuzz/shared`.
+  - Implemented prediction scoring (`scoring.ts`: 10 exact, 3 adjacent via `6-10`, 0 miss, shared-rank leaderboard sorting) and atomic prediction placement (`predictions.service.ts`) locking the `Match` row (`FOR UPDATE`) to enforce the first-delivery lock boundary and one-prediction-per-(user, match, innings, over) rule.
+  - Wired idempotent over scoring (`scoreCompletedOverTx`) and unstarted-over voiding (`voidUnstartedOversTx`) into `stepMatch`, publishing `prediction_result` events over Redis Pub/Sub after commit.
+  - Added `POST /api/matches/:id/predictions`, `GET /api/matches/:id/predictions/me`, and `GET /api/matches/:id/leaderboard`.
 
 ## Known Issues
 - None yet.
