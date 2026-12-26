@@ -67,6 +67,20 @@ export const CreateChatMessageSchema = z.object({
 });
 export type CreateChatMessageRequest = z.infer<typeof CreateChatMessageSchema>;
 
+export const AskQuestionSchema = z.object({
+  question: z
+    .string()
+    .trim()
+    .min(2, "Question must be at least 2 characters")
+    .max(400, "Question must be at most 400 characters"),
+});
+export type AskQuestionRequest = z.infer<typeof AskQuestionSchema>;
+
+export const AskResponseSchema = z.object({
+  answer: z.string(),
+});
+export type AskResponse = z.infer<typeof AskResponseSchema>;
+
 export const LeaderboardEntrySchema = z.object({
   rank: z.number().int().positive(),
   userId: z.string(),

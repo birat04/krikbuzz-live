@@ -1,8 +1,8 @@
 # Krikbuzz Live — Progress Log
 
 ## Current Status
-- **Active Phase:** Phase 6 Complete (ready for Phase 7 — Commentary and Ask the Match)
-- **Completed Phases:** Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6
+- **Active Phase:** Phase 7 Complete (ready for Phase 8 — Responsive frontend and admin)
+- **Completed Phases:** Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6, Phase 7
 
 ## Phase Checklist
 - [x] Phase 1: Monorepo, TypeScript, Docker, PostgreSQL, Redis, Prisma
@@ -11,7 +11,7 @@
 - [x] Phase 4: WebSocket, sequencing, replay, gap repair
 - [x] Phase 5: Predictions and leaderboard
 - [x] Phase 6: Chat, moderation, rate limiting
-- [ ] Phase 7: Commentary and Ask the Match
+- [x] Phase 7: Commentary and Ask the Match
 - [ ] Phase 8: Responsive frontend and admin
 - [ ] Phase 9: Full test pass, load test script, fixes
 - [ ] Phase 10: Documentation and deployment
@@ -51,6 +51,11 @@
   - Added `CreateChatMessageSchema` (1–300 chars) to `@krikbuzz/shared`.
   - Implemented `chat.service.ts` and `chat.routes.ts` (`POST /api/matches/:id/chat`, `GET /api/matches/:id/chat`) enforcing exact order: `authenticate -> validate -> rate limit (5 msgs / 10s atomic Redis sliding window) -> moderate -> persist -> broadcast`.
   - Enforced fail-closed moderation: abusive content returns `422 ABUSIVE_CONTENT`, moderation outage/timeout returns `503 MODERATION_UNAVAILABLE` without persisting or broadcasting.
+- **2026-12-26 (Phase 7):**
+  - Installed `bullmq` and implemented async commentary queue & worker (`apps/api/src/modules/ai/commentary.queue.ts`) with concurrency 2, rate cap (10/min), 4s Gemini timeout, 2 attempts, stale-job dropping (>15s or >5 seqs behind), and deterministic template fallback (`commentary.template.ts`, marked `source: "template"`).
+  - Wired non-blocking commentary enqueueing on committed balls (`ensureCommentaryHook`) and `GET /api/matches/:id/commentary`.
+  - Implemented grounded Ask the Match (`apps/api/src/modules/ai/ask.service.ts`) mapping questions to typed read-only PostgreSQL queries, refusing out-of-scope/prompt-injection questions, and returning `503 AI_UNAVAILABLE` when Gemini is unconfigured or failing on supported queries.
+  - Added `POST /api/matches/:id/ask` with `requireAuth` and Redis rate limiting (10 req / 60s).
 
 ## Known Issues
 - None yet.

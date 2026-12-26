@@ -5,6 +5,11 @@ import { getEnv } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import { checkRedisHealth, disconnectRedis } from "./config/redis.js";
 import { seedDatabase } from "./db/seed.js";
+import {
+  ensureCommentaryHook,
+  startCommentaryWorker,
+  stopCommentaryWorkerAndQueue,
+} from "./modules/ai/commentary.queue.js";
 import { simulatorManager } from "./simulator/runner.js";
 import { matchPubSub } from "./websocket/pubsub.js";
 import { createWebSocketServer } from "./websocket/server.js";
@@ -24,18 +29,21 @@ async function startServer() {
   const app = createApp();
   const httpServer = http.createServer(app);
   const wsServer = createWebSocketServer(httpServer);
+  ensureCommentaryHook();
 
   httpServer.listen(env.PORT, () => {
     logger.info({ port: env.PORT, env: env.NODE_ENV }, "Krikbuzz API & WS listening");
   });
 
   if (env.NODE_ENV !== "test") {
+    startCommentaryWorker();
     await simulatorManager.start("demo");
   }
 
   const shutdown = async (signal: string) => {
     logger.info({ signal }, "Shutting down API & WS server");
     await simulatorManager.stopAllLocal();
+    await stopCommentaryWorkerAndQueue();
     await wsServer.close();
     await matchPubSub.disconnect();
     httpServer.close(async () => {
