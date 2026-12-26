@@ -203,26 +203,57 @@ export function ScoreboardCard({
       </div>
 
       <div className="mt-4 border-t border-slate-800/80 pt-3">
-        <p className="mb-2 text-xs font-medium text-slate-400">Recent Deliveries</p>
+        <p className="mb-2 text-xs font-medium text-slate-400">
+          Recent Overs &amp; Deliveries
+        </p>
         {scoreboard.recentBalls.length === 0 ? (
           <p className="inline-flex items-center gap-1.5 text-xs text-slate-500">
             <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
             Waiting for first delivery...
           </p>
         ) : (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {scoreboard.recentBalls.map((b) => {
-              const badge = formatBallBadge(b);
-              return (
-                <span
-                  key={b.seq}
-                  title={`Over ${b.over - 1}.${b.ball} (seq ${b.seq})`}
-                  className={`inline-flex h-8 min-w-8 items-center justify-center rounded-md border px-2 text-xs tabular-nums ${badge.style}`}
+          <div className="flex flex-wrap items-center gap-3">
+            {(() => {
+              const overGroups: Array<{
+                over: number;
+                runs: number;
+                balls: BallRecord[];
+              }> = [];
+              for (const b of scoreboard.recentBalls) {
+                const last = overGroups[overGroups.length - 1];
+                if (!last || last.over !== b.over) {
+                  overGroups.push({ over: b.over, runs: b.runs, balls: [b] });
+                } else {
+                  last.balls.push(b);
+                  last.runs += b.runs;
+                }
+              }
+              return overGroups.map((group) => (
+                <div
+                  key={group.over}
+                  className="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-800 bg-[#070b14]/80 px-2.5 py-1.5"
                 >
-                  {badge.label}
-                </span>
-              );
-            })}
+                  <span className="mr-1 text-[11px] font-semibold text-slate-400 tabular-nums">
+                    Ov {group.over}
+                  </span>
+                  {group.balls.map((b) => {
+                    const badge = formatBallBadge(b);
+                    return (
+                      <span
+                        key={b.seq}
+                        title={`Over ${b.over - 1}.${b.ball} (seq ${b.seq})`}
+                        className={`inline-flex h-7 min-w-7 items-center justify-center rounded-md border px-1.5 text-xs tabular-nums ${badge.style}`}
+                      >
+                        {badge.label}
+                      </span>
+                    );
+                  })}
+                  <span className="ml-1 text-[11px] font-medium text-slate-400 tabular-nums">
+                    = {group.runs}
+                  </span>
+                </div>
+              ));
+            })()}
           </div>
         )}
       </div>
