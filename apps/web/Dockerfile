@@ -11,6 +11,7 @@ RUN pnpm install --frozen-lockfile --filter @krikbuzz/shared --filter @krikbuzz/
 FROM deps AS builder
 ARG NEXT_PUBLIC_API_URL=http://localhost:4000
 ARG NEXT_PUBLIC_WS_URL=ws://localhost:4000
+ENV DOCKER_BUILD=true
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_WS_URL=$NEXT_PUBLIC_WS_URL
 
