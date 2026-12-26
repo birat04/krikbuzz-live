@@ -1,13 +1,13 @@
 # Krikbuzz Live — Progress Log
 
 ## Current Status
-- **Active Phase:** Phase 2 Complete (ready for Phase 3 — Match APIs, simulator, scoreboard)
-- **Completed Phases:** Phase 1, Phase 2
+- **Active Phase:** Phase 3 Complete (ready for Phase 4 — WebSocket, sequencing, replay, gap repair)
+- **Completed Phases:** Phase 1, Phase 2, Phase 3
 
 ## Phase Checklist
 - [x] Phase 1: Monorepo, TypeScript, Docker, PostgreSQL, Redis, Prisma
 - [x] Phase 2: Schema, migrations, seed, authentication
-- [ ] Phase 3: Match APIs, simulator, scoreboard
+- [x] Phase 3: Match APIs, simulator, scoreboard
 - [ ] Phase 4: WebSocket, sequencing, replay, gap repair
 - [ ] Phase 5: Predictions and leaderboard
 - [ ] Phase 6: Chat, moderation, rate limiting
@@ -31,6 +31,10 @@
   - Added `apps/api/scripts/run-prisma.mjs` so Prisma CLI commands load the workspace root `.env` consistently.
   - Implemented idempotent seed (`apps/api/src/db/seed.ts` + `apps/api/prisma/seed.ts`) bootstrapping admin from `ADMIN_EMAIL`/`ADMIN_PASSWORD` and creating fictional teams (`BLR`, `MUM`), 22 players, and the `demo` match.
   - Implemented JWT + `bcrypt` auth (`signup`, `login`, `me`, `logout` with `tokenVersion` invalidation), RBAC middleware (`requireAuth`, `requireRole`), Redis sliding-window rate limiter (`429` + `Retry-After`), and standardized JSON error handling.
+- **2026-12-26 (Phase 3):**
+  - Built pure deterministic cricket simulator engine (`apps/api/src/simulator/engine.ts`) using Mulberry32 PRNG (`SIM_SEED`), handling 0/1/2/3/4/6, wickets, wides/no-balls (repeating ball number), free hits (only `run_out` allowed), strike rotation, over/bowler rotation (`maxOversPerBowler`), all-out/target-chased/overs-complete, and continuous multi-game innings transitions without resetting `seq`.
+  - Implemented `RedisDistributedLock` (`apps/api/src/simulator/lock.ts`) and `SimulatorManager` (`apps/api/src/simulator/runner.ts`) with `SELECT ... FOR UPDATE` row-locked sequence allocation on `Match.lastSeq`, persistent `Match.simState` recovery, and automatic `demo` match execution on server start.
+  - Implemented derived scoreboard (`apps/api/src/modules/matches/scoreboard.ts`), match service (`matches.service.ts`), and REST endpoints (`GET /api/matches`, `GET /api/matches/:id`, `GET /api/matches/:id/balls?since=N`, `POST /api/matches/:id/simulate`).
 
 ## Known Issues
 - None yet.

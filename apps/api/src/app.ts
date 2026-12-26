@@ -8,6 +8,7 @@ import { logger } from "./config/logger.js";
 import { checkRedisHealth } from "./config/redis.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
+import { matchesRouter } from "./modules/matches/matches.routes.js";
 
 export function createApp(): Express {
   const env = getEnv();
@@ -53,6 +54,7 @@ export function createApp(): Express {
   });
 
   app.use("/api/auth", authRouter);
+  app.use("/api/matches", matchesRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

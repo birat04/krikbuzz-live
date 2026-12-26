@@ -46,6 +46,34 @@ export const AuthResponseSchema = z.object({
 });
 export type AuthResponse = z.infer<typeof AuthResponseSchema>;
 
+export const SimulateActionSchema = z.object({
+  action: z.enum(["start", "stop", "step"]).optional(),
+});
+export type SimulateAction = z.infer<typeof SimulateActionSchema>;
+
+export const BallRecordSchema = z.object({
+  id: z.string(),
+  matchId: z.string(),
+  seq: z.number().int().positive(),
+  innings: z.number().int().positive(),
+  over: z.number().int().positive(),
+  ball: z.number().int().min(1).max(6),
+  runs: z.number().int().min(0),
+  runsOffBat: z.number().int().min(0),
+  extras: z.number().int().min(0),
+  extraType: z.string().nullable(),
+  isLegal: z.boolean(),
+  isFreeHit: z.boolean(),
+  wicket: z.boolean(),
+  wicketType: z.string().nullable(),
+  strikerId: z.string().nullable(),
+  nonStrikerId: z.string().nullable(),
+  bowlerId: z.string().nullable(),
+  dismissedPlayerId: z.string().nullable(),
+  createdAt: z.string(),
+});
+export type BallRecord = z.infer<typeof BallRecordSchema>;
+
 export const BallEventSchema = z.object({
   type: z.literal("ball"),
   seq: z.number().int().positive(),
@@ -55,5 +83,13 @@ export const BallEventSchema = z.object({
   ball: z.number().int().min(1).max(6),
   runs: z.number().int().min(0),
   wicket: z.boolean(),
+  runsOffBat: z.number().int().min(0).optional(),
+  extras: z.number().int().min(0).optional(),
+  extraType: z.string().nullable().optional(),
+  isLegal: z.boolean().optional(),
+  isFreeHit: z.boolean().optional(),
+  wicketType: z.string().nullable().optional(),
+  strikerName: z.string().optional(),
+  bowlerName: z.string().optional(),
 });
 export type BallEvent = z.infer<typeof BallEventSchema>;
