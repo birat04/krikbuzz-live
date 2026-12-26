@@ -100,9 +100,18 @@ describe("Phase 5: Predictions & Leaderboard", () => {
     expect(unauth.status).toBe(401);
 
     const prisma = getPrisma();
-    const match = await prisma.match.findUniqueOrThrow({ where: { id: "demo" } });
+    let match = await prisma.match.findUniqueOrThrow({ where: { id: "demo" } });
+    let simState = match.simState as { over?: number } | null;
+    if ((simState?.over ?? 1) >= match.oversPerInnings) {
+      const startInnings = match.currentInnings;
+      for (let i = 0; i < 15 && match.currentInnings === startInnings; i++) {
+        await stepMatch("demo");
+        match = await prisma.match.findUniqueOrThrow({ where: { id: "demo" } });
+      }
+      simState = match.simState as { over?: number } | null;
+    }
     const targetInnings = match.currentInnings;
-    const targetOver = 18;
+    const targetOver = match.oversPerInnings;
 
     const [r1, r2] = await Promise.all([
       request(app)

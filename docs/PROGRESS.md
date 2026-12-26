@@ -1,8 +1,8 @@
 # Krikbuzz Live — Progress Log
 
 ## Current Status
-- **Active Phase:** Phase 7 Complete (ready for Phase 8 — Responsive frontend and admin)
-- **Completed Phases:** Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6, Phase 7
+- **Active Phase:** Phase 8 Complete (ready for Phase 9 — Full test pass, load test script, fixes)
+- **Completed Phases:** Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6, Phase 7, Phase 8
 
 ## Phase Checklist
 - [x] Phase 1: Monorepo, TypeScript, Docker, PostgreSQL, Redis, Prisma
@@ -12,7 +12,7 @@
 - [x] Phase 5: Predictions and leaderboard
 - [x] Phase 6: Chat, moderation, rate limiting
 - [x] Phase 7: Commentary and Ask the Match
-- [ ] Phase 8: Responsive frontend and admin
+- [x] Phase 8: Responsive frontend and admin
 - [ ] Phase 9: Full test pass, load test script, fixes
 - [ ] Phase 10: Documentation and deployment
 
@@ -56,6 +56,11 @@
   - Wired non-blocking commentary enqueueing on committed balls (`ensureCommentaryHook`) and `GET /api/matches/:id/commentary`.
   - Implemented grounded Ask the Match (`apps/api/src/modules/ai/ask.service.ts`) mapping questions to typed read-only PostgreSQL queries, refusing out-of-scope/prompt-injection questions, and returning `503 AI_UNAVAILABLE` when Gemini is unconfigured or failing on supported queries.
   - Added `POST /api/matches/:id/ask` with `requireAuth` and Redis rate limiting (10 req / 60s).
+- **2026-12-26 (Phase 8):**
+  - Added admin overview API (`GET /api/admin/overview` in `apps/api/src/modules/admin/admin.routes.ts`) and RBAC test (`admin.test.ts`).
+  - Built typed REST client (`apps/web/src/lib/api.ts`), Zustand auth store (`apps/web/src/store/authStore.ts`), `Providers`, `Navbar`, and accessible `StateViews` (`LoadingCard`, `ErrorBanner`, `EmptyState`, `ConnectionBadge`).
+  - Built responsive dark-theme Match Centre (`/`), Live Dashboard (`/matches/[id]` with mobile tabs & desktop multi-column layout, real-time WS updates, `ScoreboardCard`, `PredictionsPanel`, `ChatAndAskPanel`, scorecard & commentary), Auth (`/login`, `/signup`), protected Profile (`/profile`), and protected Admin Console (`/admin` with simulator start/stop/step, users, chat monitor, prediction stats).
+  - Updated `predictions.test.ts` to select an unplayed over dynamically across repeated test runs.
 
 ## Known Issues
 - None yet.
