@@ -1,8 +1,8 @@
 # Krikbuzz Live — Progress Log
 
 ## Current Status
-- **Active Phase:** Phase 9 Complete (ready for Phase 10 — Documentation and deployment)
-- **Completed Phases:** Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6, Phase 7, Phase 8, Phase 9
+- **Active Phase:** All 10 Phases Complete
+- **Completed Phases:** Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6, Phase 7, Phase 8, Phase 9, Phase 10
 
 ## Phase Checklist
 - [x] Phase 1: Monorepo, TypeScript, Docker, PostgreSQL, Redis, Prisma
@@ -14,7 +14,7 @@
 - [x] Phase 7: Commentary and Ask the Match
 - [x] Phase 8: Responsive frontend and admin
 - [x] Phase 9: Full test pass, load test script, fixes
-- [ ] Phase 10: Documentation and deployment
+- [x] Phase 10: Documentation and deployment
 
 ## Decisions & Notes
 - **2026-12-26 (Phase 1):**
@@ -65,6 +65,10 @@
   - Added Playwright E2E smoke test (`playwright.config.ts`, `e2e/smoke.spec.ts`) covering fan sign up, live WebSocket score updates, over prediction submission, and fan chat.
   - Added `GEMINI_MOCK_MODE` (non-production only) for E2E testing without a live Gemini key while running real PostgreSQL, Redis, Express, WebSocket, and Next.js.
   - Added WebSocket load test script (`scripts/load-test.mjs` / `pnpm load-test`), verified with 50 concurrent WS clients receiving 500 ball deliveries with 0 duplicates, 0 out-of-order deliveries, 0 gaps, and 0 errors.
+- **2026-12-26 (Phase 10):**
+  - Added multi-stage non-root Dockerfiles (`apps/api/Dockerfile`, `apps/web/Dockerfile`), `.dockerignore`, `apps/api/docker-entrypoint.sh` (auto-applies `prisma migrate deploy` + idempotent seed), and Next.js `output: "standalone"`.
+  - Updated `docker-compose.yml` to run `postgres`, `redis`, `api`, and `web` with health checks; verified `docker-compose up -d --build --wait` with all 4 containers healthy and serving `/api/health`, `/api/health/ready`, and `/`.
+  - Updated `.env.example` and `README.md` with architecture diagram, fresh-clone setup, REST/WS API reference, testing, production TLS/`wss://` deployment, and 100k-fan scaling design (explicitly marked as design, not tested).
 
 ## Known Issues
 - None yet.
