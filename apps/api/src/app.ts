@@ -1,0 +1,54 @@
+import cors from "cors";
+import express, { type Express } from "express";
+import helmet from "helmet";
+import { pinoHttp } from "pino-http";
+import { checkDatabaseHealth } from "./config/db.js";
+import { getEnv } from "./config/env.js";
+import { logger } from "./config/logger.js";
+import { checkRedisHealth } from "./config/redis.js";
+
+export function createApp(): Express {
+  const env = getEnv();
+  const app = express();
+
+  const allowedOrigins = env.CORS_ORIGIN.split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+          callback(null, true);
+          return;
+        }
+        callback(new Error("Origin not allowed by CORS"));
+      },
+      credentials: true,
+    })
+  );
+  app.use(express.json({ limit: "100kb" }));
+  app.use(pinoHttp({ logger }));
+
+  app.get("/api/health", (_req, res) => {
+    res.json({ status: "ok" });
+  });
+
+  app.get("/api/health/ready", async (_req, res) => {
+    try {
+      await Promise.all([checkDatabaseHealth(), checkRedisHealth()]);
+      res.json({ status: "ok", postgres: "up", redis: "up" });
+    } catch (err) {
+      logger.error({ err }, "Readiness check failed");
+      res.status(503).json({
+        error: {
+          code: "SERVICE_UNAVAILABLE",
+          message: "Database or Redis is unavailable",
+        },
+      });
+    }
+  });
+
+  return app;
+}
