@@ -87,6 +87,11 @@ export async function moderateWithGemini(
   }
 
   const env = getEnv();
+  if (env.GEMINI_MOCK_MODE && env.NODE_ENV !== "production") {
+    const lower = text.toLowerCase();
+    const blocked = ["hate", "slur", "abuse"].some((w) => lower.includes(w));
+    return { allowed: !blocked, reason: blocked ? "Abusive content" : undefined };
+  }
   const ai = getGeminiClient();
 
   const call = ai.models.generateContent({

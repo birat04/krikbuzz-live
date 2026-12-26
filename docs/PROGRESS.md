@@ -1,8 +1,8 @@
 # Krikbuzz Live — Progress Log
 
 ## Current Status
-- **Active Phase:** Phase 8 Complete (ready for Phase 9 — Full test pass, load test script, fixes)
-- **Completed Phases:** Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6, Phase 7, Phase 8
+- **Active Phase:** Phase 9 Complete (ready for Phase 10 — Documentation and deployment)
+- **Completed Phases:** Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6, Phase 7, Phase 8, Phase 9
 
 ## Phase Checklist
 - [x] Phase 1: Monorepo, TypeScript, Docker, PostgreSQL, Redis, Prisma
@@ -13,7 +13,7 @@
 - [x] Phase 6: Chat, moderation, rate limiting
 - [x] Phase 7: Commentary and Ask the Match
 - [x] Phase 8: Responsive frontend and admin
-- [ ] Phase 9: Full test pass, load test script, fixes
+- [x] Phase 9: Full test pass, load test script, fixes
 - [ ] Phase 10: Documentation and deployment
 
 ## Decisions & Notes
@@ -61,6 +61,10 @@
   - Built typed REST client (`apps/web/src/lib/api.ts`), Zustand auth store (`apps/web/src/store/authStore.ts`), `Providers`, `Navbar`, and accessible `StateViews` (`LoadingCard`, `ErrorBanner`, `EmptyState`, `ConnectionBadge`).
   - Built responsive dark-theme Match Centre (`/`), Live Dashboard (`/matches/[id]` with mobile tabs & desktop multi-column layout, real-time WS updates, `ScoreboardCard`, `PredictionsPanel`, `ChatAndAskPanel`, scorecard & commentary), Auth (`/login`, `/signup`), protected Profile (`/profile`), and protected Admin Console (`/admin` with simulator start/stop/step, users, chat monitor, prediction stats).
   - Updated `predictions.test.ts` to select an unplayed over dynamically across repeated test runs.
+- **2026-12-26 (Phase 9):**
+  - Added Playwright E2E smoke test (`playwright.config.ts`, `e2e/smoke.spec.ts`) covering fan sign up, live WebSocket score updates, over prediction submission, and fan chat.
+  - Added `GEMINI_MOCK_MODE` (non-production only) for E2E testing without a live Gemini key while running real PostgreSQL, Redis, Express, WebSocket, and Next.js.
+  - Added WebSocket load test script (`scripts/load-test.mjs` / `pnpm load-test`), verified with 50 concurrent WS clients receiving 500 ball deliveries with 0 duplicates, 0 out-of-order deliveries, 0 gaps, and 0 errors.
 
 ## Known Issues
 - None yet.

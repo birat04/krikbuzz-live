@@ -12,15 +12,19 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "test": "pnpm -r test",
+    "test:e2e": "playwright test",
+    "load-test": "node scripts/load-test.mjs",
     "db:generate": "pnpm --filter @krikbuzz/api db:generate",
     "db:migrate": "pnpm --filter @krikbuzz/api db:migrate",
     "db:seed": "pnpm --filter @krikbuzz/api db:seed"
   },
   "devDependencies": {
     "@eslint/js": "9.22.0",
+    "@playwright/test": "1.51.1",
     "eslint": "9.22.0",
     "typescript": "5.8.2",
-    "typescript-eslint": "8.26.1"
+    "typescript-eslint": "8.26.1",
+    "ws": "8.18.1"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
