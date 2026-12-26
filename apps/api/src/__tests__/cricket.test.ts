@@ -8,6 +8,7 @@ import {
 import {
   calculateRunRate,
   deriveInningsScoreboard,
+  deriveMatchHighlights,
   formatOvers,
 } from "../modules/matches/scoreboard.js";
 
@@ -245,5 +246,49 @@ describe("Phase 3: Cricket Simulator Engine & Scoreboard", () => {
       fours: 1,
       sixes: 1,
     });
+
+    const highlights = deriveMatchHighlights(
+      [
+        {
+          seq: 1,
+          innings: 1,
+          over: 1,
+          ball: 1,
+          runs: 6,
+          runsOffBat: 6,
+          extras: 0,
+          extraType: null,
+          isLegal: true,
+          isFreeHit: false,
+          wicket: false,
+          wicketType: null,
+          strikerId: "b1",
+          nonStrikerId: "b2",
+          bowlerId: "bw1",
+          dismissedPlayerId: null,
+        },
+        {
+          seq: 2,
+          innings: 1,
+          over: 1,
+          ball: 2,
+          runs: 6,
+          runsOffBat: 6,
+          extras: 0,
+          extraType: null,
+          isLegal: true,
+          isFreeHit: false,
+          wicket: false,
+          wicketType: null,
+          strikerId: "b1",
+          nonStrikerId: "b2",
+          bowlerId: "bw1",
+          dismissedPlayerId: null,
+        },
+      ],
+      names
+    );
+    expect(highlights.some((h) => h.kind === "six")).toBe(true);
+    expect(highlights.some((h) => h.kind === "big_over")).toBe(true);
   });
 });

@@ -38,6 +38,11 @@ describe("Phase 2: Authentication & RBAC", () => {
     await prisma.user.deleteMany({
       where: { email: { startsWith: testEmailPrefix } },
     });
+    const redis = getRedis();
+    if (redis.status === "ready") {
+      const keys = await redis.keys("rl:auth:*");
+      if (keys.length > 0) await redis.del(...keys);
+    }
     await Promise.all([disconnectDatabase(), disconnectRedis()]);
   });
 

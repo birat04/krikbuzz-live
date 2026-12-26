@@ -7,11 +7,12 @@ import { clientEnv } from "../lib/env";
 import { MatchWsClient, type WsConnectionStatus } from "../lib/wsClient";
 import { useAuthStore } from "../store/authStore";
 import { ChatAndAskPanel } from "./ChatAndAskPanel";
+import { HighlightsPanel } from "./HighlightsPanel";
 import { PredictionsPanel } from "./PredictionsPanel";
 import { ScoreboardCard } from "./ScoreboardCard";
 import { EmptyState, ErrorBanner, LoadingCard } from "./ui/StateViews";
 
-type MobileTab = "overview" | "predictions" | "chat" | "scorecard";
+type MobileTab = "overview" | "highlights" | "predictions" | "chat" | "scorecard";
 
 export function MatchDashboard({ matchId }: { matchId: string }) {
   const queryClient = useQueryClient();
@@ -249,13 +250,14 @@ export function MatchDashboard({ matchId }: { matchId: string }) {
       <div
         role="tablist"
         aria-label="Match sections"
-        className="grid grid-cols-4 gap-1 rounded-xl border border-slate-800 bg-[#0d1424] p-1 lg:hidden"
+        className="grid grid-cols-5 gap-1 rounded-xl border border-slate-800 bg-[#0d1424] p-1 lg:hidden"
       >
         {(
           [
-            ["overview", "Commentary"],
+            ["overview", "Comm"],
+            ["highlights", "Highlights"],
             ["predictions", "Predict"],
-            ["chat", "Chat & AI"],
+            ["chat", "Chat"],
             ["scorecard", "Scorecard"],
           ] as const
         ).map(([tabKey, label]) => (
@@ -279,6 +281,9 @@ export function MatchDashboard({ matchId }: { matchId: string }) {
       {/* Mobile Content */}
       <div className="lg:hidden">
         {mobileTab === "overview" && commentarySection}
+        {mobileTab === "highlights" && (
+          <HighlightsPanel highlights={match.highlights} />
+        )}
         {mobileTab === "predictions" && (
           <PredictionsPanel
             match={match}
@@ -299,6 +304,7 @@ export function MatchDashboard({ matchId }: { matchId: string }) {
       <div className="hidden gap-5 lg:grid lg:grid-cols-12">
         <div className="space-y-5 lg:col-span-5">
           {commentarySection}
+          <HighlightsPanel highlights={match.highlights} />
           {scorecardSection}
         </div>
         <div className="lg:col-span-3">

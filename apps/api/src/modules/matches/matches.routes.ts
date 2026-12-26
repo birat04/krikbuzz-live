@@ -27,6 +27,19 @@ matchesRouter.get("/:id", async (req: Request, res: Response, next: NextFunction
 });
 
 matchesRouter.get(
+  "/:id/highlights",
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const matchId = String(req.params.id);
+      const highlights = await matchesService.getMatchHighlights(matchId);
+      res.json({ highlights });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+matchesRouter.get(
   "/:id/balls",
   async (req: Request, res: Response, next: NextFunction) => {
     try {

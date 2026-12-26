@@ -69,6 +69,10 @@
   - Added multi-stage non-root Dockerfiles (`apps/api/Dockerfile`, `apps/web/Dockerfile`), `.dockerignore`, `apps/api/docker-entrypoint.sh` (auto-applies `prisma migrate deploy` + idempotent seed), and Next.js `output: "standalone"`.
   - Updated `docker-compose.yml` to run `postgres`, `redis`, `api`, and `web` with health checks; verified `docker-compose up -d --build --wait` with all 4 containers healthy and serving `/api/health`, `/api/health/ready`, and `/`.
   - Updated `.env.example` and `README.md` with architecture diagram, fresh-clone setup, REST/WS API reference, testing, production TLS/`wss://` deployment, and 100k-fan scaling design (explicitly marked as design, not tested).
+- **2026-12-26 (Post-Phase 10 Enhancements):**
+  - Updated default `SIM_INTERVAL_MS` to `15000` (15s) across `.env`, `.env.example`, `docker-compose.yml`, and `env.ts` for realistic match pacing.
+  - Seeded 4 live matches across Country & Club categories (`demo` T20 Club, `bhr-aur-odi` ODI Country, `alb-ind-t20` T20I Country, `cap-syd-club` T20 Club) with 8 teams and 88 players, and updated `server.ts` to start all live match simulators with distinct per-match seeds.
+  - Added derived Match Highlights (`deriveMatchHighlights` in `scoreboard.ts`, `GET /api/matches/:id/highlights`, `HighlightsPanel.tsx`) and Country/Club filter tabs on Match Centre (`/`).
 
 ## Known Issues
 - None yet.

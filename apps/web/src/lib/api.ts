@@ -80,6 +80,18 @@ export interface BowlerScorecard {
   economy: number;
 }
 
+export interface MatchHighlight {
+  id: string;
+  kind: "wicket" | "six" | "four" | "big_over";
+  seq: number;
+  innings: number;
+  over: number;
+  ball: number;
+  runs: number;
+  title: string;
+  detail: string;
+}
+
 export interface MatchDetail {
   id: string;
   title: string;
@@ -119,6 +131,7 @@ export interface MatchDetail {
     bowlers: BowlerScorecard[];
     recentBalls: BallRecord[];
   };
+  highlights: MatchHighlight[];
 }
 
 export interface CommentaryItem {
@@ -263,6 +276,8 @@ export const api = {
 
   getCommentary: (id: string) =>
     apiFetch<{ commentary: CommentaryItem[] }>(`/api/matches/${id}/commentary`),
+  getHighlights: (id: string) =>
+    apiFetch<{ highlights: MatchHighlight[] }>(`/api/matches/${id}/highlights`),
   getChat: (id: string) =>
     apiFetch<{ messages: ChatItem[] }>(`/api/matches/${id}/chat`),
   postChat: (id: string, text: string, token: string) =>

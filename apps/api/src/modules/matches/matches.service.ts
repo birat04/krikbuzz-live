@@ -2,7 +2,10 @@ import type { BallRecord } from "@krikbuzz/shared";
 import { getPrisma } from "../../config/db.js";
 import { AppError } from "../../middleware/error.js";
 import type { SimulatorState } from "../../simulator/engine.js";
-import { deriveInningsScoreboard } from "./scoreboard.js";
+import {
+  deriveInningsScoreboard,
+  deriveMatchHighlights,
+} from "./scoreboard.js";
 
 export async function listMatches() {
   const prisma = getPrisma();
@@ -105,6 +108,7 @@ export async function getMatchDetail(matchId: string) {
   });
 
   const scoreboard = deriveInningsScoreboard(currentInningsBalls, playerNames);
+  const highlights = deriveMatchHighlights(currentInningsBalls, playerNames);
 
   const simState = match.simState as SimulatorState | null;
   let currentStriker: { id: string; name: string } | null = null;
@@ -148,7 +152,13 @@ export async function getMatchDetail(matchId: string) {
       isFreeHit: simState?.isFreeHit ?? false,
     },
     scoreboard,
+    highlights,
   };
+}
+
+export async function getMatchHighlights(matchId: string) {
+  const detail = await getMatchDetail(matchId);
+  return detail.highlights;
 }
 
 export async function getBallsSince(

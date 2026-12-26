@@ -21,8 +21,8 @@ async function startServer() {
   await checkRedisHealth();
 
   const prisma = getPrisma();
-  const demoMatch = await prisma.match.findUnique({ where: { id: "demo" } });
-  if (!demoMatch) {
+  const matchCount = await prisma.match.count();
+  if (matchCount < 4) {
     await seedDatabase();
   }
 
@@ -37,7 +37,13 @@ async function startServer() {
 
   if (env.NODE_ENV !== "test") {
     startCommentaryWorker();
-    await simulatorManager.start("demo");
+    const liveMatches = await prisma.match.findMany({
+      where: { status: "live" },
+      select: { id: true },
+    });
+    for (const m of liveMatches) {
+      await simulatorManager.start(m.id);
+    }
   }
 
   const shutdown = async (signal: string) => {

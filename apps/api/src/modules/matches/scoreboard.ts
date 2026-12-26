@@ -56,6 +56,100 @@ export interface DerivedInningsScoreboard {
   recentBalls: StoredBallForScoreboard[];
 }
 
+export interface MatchHighlight {
+  id: string;
+  kind: "wicket" | "six" | "four" | "big_over";
+  seq: number;
+  innings: number;
+  over: number;
+  ball: number;
+  runs: number;
+  title: string;
+  detail: string;
+}
+
+export function deriveMatchHighlights(
+  balls: ReadonlyArray<StoredBallForScoreboard>,
+  playerNames: ReadonlyMap<string, string>
+): MatchHighlight[] {
+  const highlights: MatchHighlight[] = [];
+  const overRuns = new Map<string, { runs: number; lastSeq: number; innings: number; over: number }>();
+
+  for (const b of balls) {
+    const striker = (b.strikerId && playerNames.get(b.strikerId)) || "Batter";
+    const bowler = (b.bowlerId && playerNames.get(b.bowlerId)) || "Bowler";
+    const overLabel = `${b.over - 1}.${b.ball}`;
+
+    const overKey = `${b.innings}:${b.over}`;
+    const prevOver = overRuns.get(overKey) ?? {
+      runs: 0,
+      lastSeq: b.seq,
+      innings: b.innings,
+      over: b.over,
+    };
+    prevOver.runs += b.runs;
+    prevOver.lastSeq = b.seq;
+    overRuns.set(overKey, prevOver);
+
+    if (b.wicket) {
+      const dismissal = b.wicketType ? b.wicketType.replace("_", " ") : "out";
+      highlights.push({
+        id: `hl-w-${b.seq}`,
+        kind: "wicket",
+        seq: b.seq,
+        innings: b.innings,
+        over: b.over,
+        ball: b.ball,
+        runs: b.runs,
+        title: `WICKET! ${striker} (${dismissal})`,
+        detail: `${bowler} strikes in Over ${overLabel} (Inn ${b.innings})`,
+      });
+    } else if (b.runsOffBat === 6) {
+      highlights.push({
+        id: `hl-6-${b.seq}`,
+        kind: "six",
+        seq: b.seq,
+        innings: b.innings,
+        over: b.over,
+        ball: b.ball,
+        runs: b.runs,
+        title: `SIX! ${striker} clears the ropes`,
+        detail: `6 runs off ${bowler} in Over ${overLabel} (Inn ${b.innings})`,
+      });
+    } else if (b.runsOffBat === 4) {
+      highlights.push({
+        id: `hl-4-${b.seq}`,
+        kind: "four",
+        seq: b.seq,
+        innings: b.innings,
+        over: b.over,
+        ball: b.ball,
+        runs: b.runs,
+        title: `FOUR! ${striker} finds the boundary`,
+        detail: `4 runs off ${bowler} in Over ${overLabel} (Inn ${b.innings})`,
+      });
+    }
+  }
+
+  for (const ov of overRuns.values()) {
+    if (ov.runs >= 12) {
+      highlights.push({
+        id: `hl-ov-${ov.innings}-${ov.over}`,
+        kind: "big_over",
+        seq: ov.lastSeq,
+        innings: ov.innings,
+        over: ov.over,
+        ball: 6,
+        runs: ov.runs,
+        title: `BIG OVER! ${ov.runs} runs in Over ${ov.over}`,
+        detail: `Innings ${ov.innings} · Over ${ov.over} yielded ${ov.runs} runs`,
+      });
+    }
+  }
+
+  return highlights.sort((a, b) => b.seq - a.seq).slice(0, 25);
+}
+
 export function formatOvers(legalBalls: number): string {
   const completedOvers = Math.floor(legalBalls / 6);
   const ballsInOver = legalBalls % 6;

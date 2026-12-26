@@ -48,14 +48,21 @@ describe("Phase 3: Match APIs & Simulator", () => {
     await Promise.all([disconnectDatabase(), disconnectRedis()]);
   });
 
-  it("GET /api/matches lists the demo match with scoreboard", async () => {
+  it("GET /api/matches lists seeded Country and Club live matches with scoreboard", async () => {
     const res = await request(app).get("/api/matches");
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.matches)).toBe(true);
+    const ids = (res.body.matches as Array<{ id: string }>).map((m) => m.id);
+    expect(ids).toEqual(
+      expect.arrayContaining(["demo", "bhr-aur-odi", "alb-ind-t20", "cap-syd-club"])
+    );
     const demo = res.body.matches.find((m: { id: string }) => m.id === "demo");
-    expect(demo).toBeDefined();
     expect(demo.homeTeam.shortName).toBe("BLR");
     expect(demo.awayTeam.shortName).toBe("MUM");
+
+    const hlRes = await request(app).get("/api/matches/demo/highlights");
+    expect(hlRes.status).toBe(200);
+    expect(Array.isArray(hlRes.body.highlights)).toBe(true);
   });
 
   it("GET /api/matches/:id returns match detail or 404 for unknown match", async () => {

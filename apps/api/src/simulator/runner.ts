@@ -106,10 +106,14 @@ export async function stepMatch(matchId: string): Promise<BallEvent> {
       awayPlayers,
     };
 
+    const matchSeed =
+      env.SIM_SEED +
+      Array.from(matchId).reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 0);
+
     const currentState: SimulatorState =
       match.simState && typeof match.simState === "object"
         ? (match.simState as SimulatorState)
-        : createInitialSimulatorState(env.SIM_SEED, config);
+        : createInitialSimulatorState(matchSeed, config);
 
     const stepResult = stepSimulator(currentState, config);
     const nextSeq = match.lastSeq + 1;

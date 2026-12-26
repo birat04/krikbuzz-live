@@ -23,7 +23,8 @@ export default defineConfig({
       timeout: 30_000,
     },
     {
-      command: "pnpm --filter @krikbuzz/web start",
+      command:
+        "cp -R apps/web/.next/static apps/web/.next/standalone/apps/web/.next/ && PORT=3000 node apps/web/.next/standalone/apps/web/server.js",
       url: "http://localhost:3000",
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,

@@ -6,7 +6,7 @@ test("E2E smoke: sign up, watch score change, predict, chat", async ({
   const uniqueEmail = `e2e-fan-${Date.now()}@example.com`;
 
   // 1. Sign up
-  await page.goto("/signup");
+  await page.goto("/signup", { waitUntil: "networkidle" });
   await page.getByLabel("Name").fill("E2E Fan");
   await page.getByLabel("Email").fill(uniqueEmail);
   await page.getByLabel("Password (min 8 chars)").fill("Password123!");
@@ -24,7 +24,7 @@ test("E2E smoke: sign up, watch score change, predict, chat", async ({
 
   await expect
     .poll(async () => await scoreboard.innerText(), {
-      timeout: 12_000,
+      timeout: 20_000,
       intervals: [500],
     })
     .not.toBe(initialSnapshot);

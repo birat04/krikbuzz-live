@@ -18,7 +18,7 @@ export const envSchema = z.object({
   ADMIN_PASSWORD: z.string().min(8, "ADMIN_PASSWORD must be at least 8 characters"),
   CORS_ORIGIN: z.string().min(1).default("http://localhost:3000"),
   SIM_SEED: z.coerce.number().int().default(42),
-  SIM_INTERVAL_MS: z.coerce.number().int().min(100).default(2500),
+  SIM_INTERVAL_MS: z.coerce.number().int().min(100).default(15000),
   GEMINI_API_KEY: z.string().optional().default(""),
   GEMINI_MODEL: z.string().min(1).default("gemini-2.5-flash"),
   AI_COMMENTARY_ENABLED: z
