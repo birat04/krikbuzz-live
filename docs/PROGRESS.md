@@ -1,8 +1,8 @@
 # Krikbuzz Live — Progress Log
 
 ## Current Status
-- **Active Phase:** Phase 5 Complete (ready for Phase 6 — Chat, moderation, rate limiting)
-- **Completed Phases:** Phase 1, Phase 2, Phase 3, Phase 4, Phase 5
+- **Active Phase:** Phase 6 Complete (ready for Phase 7 — Commentary and Ask the Match)
+- **Completed Phases:** Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6
 
 ## Phase Checklist
 - [x] Phase 1: Monorepo, TypeScript, Docker, PostgreSQL, Redis, Prisma
@@ -10,7 +10,7 @@
 - [x] Phase 3: Match APIs, simulator, scoreboard
 - [x] Phase 4: WebSocket, sequencing, replay, gap repair
 - [x] Phase 5: Predictions and leaderboard
-- [ ] Phase 6: Chat, moderation, rate limiting
+- [x] Phase 6: Chat, moderation, rate limiting
 - [ ] Phase 7: Commentary and Ask the Match
 - [ ] Phase 8: Responsive frontend and admin
 - [ ] Phase 9: Full test pass, load test script, fixes
@@ -46,6 +46,11 @@
   - Implemented prediction scoring (`scoring.ts`: 10 exact, 3 adjacent via `6-10`, 0 miss, shared-rank leaderboard sorting) and atomic prediction placement (`predictions.service.ts`) locking the `Match` row (`FOR UPDATE`) to enforce the first-delivery lock boundary and one-prediction-per-(user, match, innings, over) rule.
   - Wired idempotent over scoring (`scoreCompletedOverTx`) and unstarted-over voiding (`voidUnstartedOversTx`) into `stepMatch`, publishing `prediction_result` events over Redis Pub/Sub after commit.
   - Added `POST /api/matches/:id/predictions`, `GET /api/matches/:id/predictions/me`, and `GET /api/matches/:id/leaderboard`.
+- **2026-12-26 (Phase 6):**
+  - Installed `@google/genai` SDK and implemented `gemini.client.ts` (`moderateWithGemini` with strict 4s timeout and JSON schema output).
+  - Added `CreateChatMessageSchema` (1–300 chars) to `@krikbuzz/shared`.
+  - Implemented `chat.service.ts` and `chat.routes.ts` (`POST /api/matches/:id/chat`, `GET /api/matches/:id/chat`) enforcing exact order: `authenticate -> validate -> rate limit (5 msgs / 10s atomic Redis sliding window) -> moderate -> persist -> broadcast`.
+  - Enforced fail-closed moderation: abusive content returns `422 ABUSIVE_CONTENT`, moderation outage/timeout returns `503 MODERATION_UNAVAILABLE` without persisting or broadcasting.
 
 ## Known Issues
 - None yet.

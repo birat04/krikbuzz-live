@@ -15,6 +15,7 @@
     "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@google/genai": "1.0.0",
     "@krikbuzz/shared": "workspace:*",
     "@prisma/client": "6.5.0",
     "bcrypt": "5.1.1",

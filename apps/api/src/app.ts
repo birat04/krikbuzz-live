@@ -8,6 +8,7 @@ import { logger } from "./config/logger.js";
 import { checkRedisHealth } from "./config/redis.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
+import { chatRouter } from "./modules/chat/chat.routes.js";
 import { leaderboardRouter } from "./modules/leaderboard/leaderboard.routes.js";
 import { matchesRouter } from "./modules/matches/matches.routes.js";
 import { predictionsRouter } from "./modules/predictions/predictions.routes.js";
@@ -59,6 +60,7 @@ export function createApp(): Express {
   app.use("/api/matches", matchesRouter);
   app.use("/api/matches/:id/predictions", predictionsRouter);
   app.use("/api/matches/:id/leaderboard", leaderboardRouter);
+  app.use("/api/matches/:id/chat", chatRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

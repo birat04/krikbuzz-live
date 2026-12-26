@@ -58,6 +58,15 @@ export const CreatePredictionSchema = z.object({
 });
 export type CreatePredictionRequest = z.infer<typeof CreatePredictionSchema>;
 
+export const CreateChatMessageSchema = z.object({
+  text: z
+    .string()
+    .trim()
+    .min(1, "Message must be between 1 and 300 characters")
+    .max(300, "Message must be between 1 and 300 characters"),
+});
+export type CreateChatMessageRequest = z.infer<typeof CreateChatMessageSchema>;
+
 export const LeaderboardEntrySchema = z.object({
   rank: z.number().int().positive(),
   userId: z.string(),
