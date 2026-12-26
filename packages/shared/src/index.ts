@@ -93,3 +93,48 @@ export const BallEventSchema = z.object({
   bowlerName: z.string().optional(),
 });
 export type BallEvent = z.infer<typeof BallEventSchema>;
+
+export const CommentaryEventSchema = z.object({
+  type: z.literal("commentary"),
+  matchId: z.string().min(1),
+  ballSeq: z.number().int().positive(),
+  text: z.string(),
+  source: z.enum(["gemini", "template"]),
+  createdAt: z.string(),
+});
+export type CommentaryEvent = z.infer<typeof CommentaryEventSchema>;
+
+export const ChatEventSchema = z.object({
+  type: z.literal("chat"),
+  id: z.string(),
+  matchId: z.string().min(1),
+  userId: z.string(),
+  userName: z.string(),
+  text: z.string(),
+  createdAt: z.string(),
+});
+export type ChatEvent = z.infer<typeof ChatEventSchema>;
+
+export const PredictionResultEventSchema = z.object({
+  type: z.literal("prediction_result"),
+  matchId: z.string().min(1),
+  innings: z.number().int().positive(),
+  over: z.number().int().positive(),
+  actualRuns: z.number().int().min(0),
+  actualBucket: PredictionBucketSchema,
+});
+export type PredictionResultEvent = z.infer<typeof PredictionResultEventSchema>;
+
+export const WsServerEventSchema = z.discriminatedUnion("type", [
+  BallEventSchema,
+  CommentaryEventSchema,
+  ChatEventSchema,
+  PredictionResultEventSchema,
+]);
+export type WsServerEvent = z.infer<typeof WsServerEventSchema>;
+
+export const WS_CLOSE_CODES = {
+  INVALID_PARAMS: 1008,
+  MATCH_NOT_FOUND: 4004,
+  SLOW_CONSUMER: 4008,
+} as const;

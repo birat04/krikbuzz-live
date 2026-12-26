@@ -1,14 +1,14 @@
 # Krikbuzz Live — Progress Log
 
 ## Current Status
-- **Active Phase:** Phase 3 Complete (ready for Phase 4 — WebSocket, sequencing, replay, gap repair)
-- **Completed Phases:** Phase 1, Phase 2, Phase 3
+- **Active Phase:** Phase 4 Complete (ready for Phase 5 — Predictions and leaderboard)
+- **Completed Phases:** Phase 1, Phase 2, Phase 3, Phase 4
 
 ## Phase Checklist
 - [x] Phase 1: Monorepo, TypeScript, Docker, PostgreSQL, Redis, Prisma
 - [x] Phase 2: Schema, migrations, seed, authentication
 - [x] Phase 3: Match APIs, simulator, scoreboard
-- [ ] Phase 4: WebSocket, sequencing, replay, gap repair
+- [x] Phase 4: WebSocket, sequencing, replay, gap repair
 - [ ] Phase 5: Predictions and leaderboard
 - [ ] Phase 6: Chat, moderation, rate limiting
 - [ ] Phase 7: Commentary and Ask the Match
@@ -35,6 +35,12 @@
   - Built pure deterministic cricket simulator engine (`apps/api/src/simulator/engine.ts`) using Mulberry32 PRNG (`SIM_SEED`), handling 0/1/2/3/4/6, wickets, wides/no-balls (repeating ball number), free hits (only `run_out` allowed), strike rotation, over/bowler rotation (`maxOversPerBowler`), all-out/target-chased/overs-complete, and continuous multi-game innings transitions without resetting `seq`.
   - Implemented `RedisDistributedLock` (`apps/api/src/simulator/lock.ts`) and `SimulatorManager` (`apps/api/src/simulator/runner.ts`) with `SELECT ... FOR UPDATE` row-locked sequence allocation on `Match.lastSeq`, persistent `Match.simState` recovery, and automatic `demo` match execution on server start.
   - Implemented derived scoreboard (`apps/api/src/modules/matches/scoreboard.ts`), match service (`matches.service.ts`), and REST endpoints (`GET /api/matches`, `GET /api/matches/:id`, `GET /api/matches/:id/balls?since=N`, `POST /api/matches/:id/simulate`).
+- **2026-12-26 (Phase 4):**
+  - Added `CommentaryEventSchema`, `ChatEventSchema`, `PredictionResultEventSchema`, `WsServerEventSchema`, and `WS_CLOSE_CODES` (`4008` slow consumer) to `@krikbuzz/shared`.
+  - Implemented `MatchPubSubHub` (`apps/api/src/websocket/pubsub.ts`) publishing committed balls to Redis Pub/Sub only after PostgreSQL transaction commit.
+  - Implemented WebSocket server (`apps/api/src/websocket/server.ts`) on `/ws` with Origin check, 4-step race-free replay-to-live handoff, serialized per-connection send/gap-repair queue (immediate gap repair + periodic `Match.lastSeq` check), bounded slow-consumer close (`4008`), and ping/pong liveness.
+  - Added `MatchWsClient` (`apps/web/src/lib/wsClient.ts`) with exponential backoff + jitter and duplicate `seq` filtering.
+  - Configured `fileParallelism: false` in `apps/api/vitest.config.ts` so integration test suites sharing PostgreSQL `demo` match and Redis run deterministically.
 
 ## Known Issues
 - None yet.
