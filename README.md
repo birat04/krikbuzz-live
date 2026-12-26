@@ -125,3 +125,4 @@ pnpm load-test -- --clients=50 --duration=5
 - **Mass-Reconnect Replay Protection:** During a network blip or deploy, 100k clients reconnecting with `?since=N` must not stampede PostgreSQL:
   - Cache recent balls (e.g., last 500 `seq`s) in Redis (`ZSET` or `LIST`) or a read-through in-memory ring buffer per match so replay reads hit memory/Redis instead of PostgreSQL.
   - Use client-side exponential backoff with jitter (`MatchWsClient`) and route cold historical replays (`since = 0`) to a PostgreSQL read replica.
+# krikbuzz-live
